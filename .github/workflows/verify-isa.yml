@@ -1,0 +1,25 @@
+name: Verify 0-FP / 0-divq ISA
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  isa-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile C++17 Kernels & Audit objdump -d
+        run: |
+          shopt -s globstar nullglob
+          for f in **/*.cpp; do
+            echo "Compiling $f ..."
+            g++ -O3 -std=c++17 -mno-sse -mno-avx -shared -fPIC "$f" -o /tmp/kernel.so
+            if objdump -d /tmp/kernel.so | grep -E '(div|idiv|divq|idivq|divl|idivl|addss|addsd|mulss|mulsd|divss|divsd|xmm|ymm|zmm)'; then
+              echo "ERROR: Forbidden div or FP instruction found in $f"
+              exit 1
+            fi
+          done
+          echo "All kernels passed 0-FP / 0-divq ISA audit."
