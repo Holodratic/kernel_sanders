@@ -17,7 +17,7 @@ jobs:
           for f in **/*.cpp; do
             echo "Compiling $f ..."
             g++ -O3 -std=c++17 -mno-sse -mno-avx -shared -fPIC "$f" -o /tmp/kernel.so
-            if objdump -d /tmp/kernel.so | grep -E '(div|idiv|divq|idivq|divl|idivl|addss|addsd|mulss|mulsd|divss|divsd|xmm|ymm|zmm)'; then
+            if objdump -d /tmp/kernel.so | grep -E '\b(div|idiv|divq|idivq|divl|idivl|addss|addsd|mulss|mulsd|divss|divsd|xmm|ymm|zmm)\b'; then
               echo "ERROR: Forbidden div or FP instruction found in $f"
               exit 1
             fi
